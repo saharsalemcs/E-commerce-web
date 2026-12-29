@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* Design tokens. Category colours live in features/catalog/tones.js. */
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+  --color-ink: #16201b;
+  --color-muted: #566159;
+  --color-line: #dfe3da;
+  --color-surface: #f1f3ed;
+
+  --color-brand: #0d4a35;
+  --color-brand-dark: #08301f;
+  --color-accent: #ff6a45;
+
+  --color-success: #14703f;
+  --color-danger: #bd2c22;
+
+  --animate-rise: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply text-ink bg-white font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-brand outline-2 outline-offset-2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The striped market awning that hangs over the hero. */
+@utility awning {
+  height: 44px;
+  background-image:
+    linear-gradient(90deg, var(--color-brand) 50%, #fff 50%),
+    radial-gradient(
+      circle at 25% 0,
+      var(--color-brand) 19.5px,
+      transparent 20px
+    ),
+    radial-gradient(circle at 75% 0, #fff 19.5px, transparent 20px);
+  background-size:
+    80px 24px,
+    80px 20px,
+    80px 20px;
+  background-position:
+    0 0,
+    0 24px,
+    0 24px;
+  background-repeat: repeat-x;
+}
