@@ -14,10 +14,11 @@ export class ApiError extends Error {
 
 // Returns { data, meta } on success and throws ApiError otherwise.
 // `revalidate` is how many seconds a public response may be reused; without it
-// the API is asked every time.
+// the API is asked every time. Never combine it with `token`: the response would
+// be one customer's private data.
 export const apiRequest = async (
   path,
-  { method = "GET", query, body, revalidate } = {},
+  { method = "GET", query, body, token, headers, revalidate } = {},
 ) => {
   // Render at request time, so the build does not need a running API.
   await connection();
@@ -33,13 +34,20 @@ export const apiRequest = async (
   try {
     response = await fetch(url, {
       method,
-      headers: body && { "Content-Type": "application/json" },
+      headers: {
+        ...headers,
+        ...(body && { "Content-Type": "application/json" }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       body: body && JSON.stringify(body),
       ...(revalidate ? { next: { revalidate } } : { cache: "no-store" }),
     });
   } catch {
     throw new ApiError("Cannot reach the API.", 0);
   }
+
+  // No Content: deleting returns no body.
+  if (response.status === 204) return {};
 
   const payload = await response.json().catch(() => null);
 
