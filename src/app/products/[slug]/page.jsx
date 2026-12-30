@@ -55,8 +55,9 @@ async function RelatedProducts({ product }) {
   );
 }
 
-export default async function ProductPage({ params }) {
+export default async function ProductPage({ params, searchParams }) {
   const product = await loadProduct(params);
+  const { variant: chosenVariantId } = await searchParams;
   const { title, description, images, attributes, category, variants } =
     product;
 
@@ -93,7 +94,12 @@ export default async function ProductPage({ params }) {
             <h1 className="text-3xl font-bold text-balance sm:text-5xl">
               {title}
             </h1>
-            <PurchasePanel variants={variants} />
+            <PurchasePanel
+              key={product.slug}
+              slug={product.slug}
+              variants={variants}
+              chosenVariantId={chosenVariantId}
+            />
 
             {description && (
               <section className="border-line border-t pt-6">

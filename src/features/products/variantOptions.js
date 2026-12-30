@@ -13,13 +13,19 @@ export const getOptions = (variants) =>
 const matches = (variant, selection) =>
   Object.entries(selection).every(([key, value]) => variant[key] === value);
 
-// A choice with a single possible value is made for the customer.
-export const initialSelection = (options) =>
-  Object.fromEntries(
+// A choice with a single possible value is made for the customer. `variant` is
+// an earlier choice to go back to, if there is one.
+export const initialSelection = (options, variant) => {
+  if (variant) {
+    return Object.fromEntries(options.map(({ key }) => [key, variant[key]]));
+  }
+
+  return Object.fromEntries(
     options
       .filter(({ values }) => values.length === 1)
       .map(({ key, values }) => [key, values[0]]),
   );
+};
 
 // Not every size comes in every color. When the new choice does not exist
 // with the earlier ones, the earlier ones are dropped.

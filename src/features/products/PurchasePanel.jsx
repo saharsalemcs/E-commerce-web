@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Field";
 import { Price } from "@/components/ui/Price";
+import { addToCart } from "@/features/cart/cartActions";
+import { MAX_QUANTITY } from "@/features/cart/constants";
 import { cn } from "@/lib/cn";
 import {
   findVariant,
@@ -47,9 +52,15 @@ function OptionGroup({ option, selected, available, onSelect }) {
   );
 }
 
-export function PurchasePanel({ variants }) {
+export function PurchasePanel({ slug, variants, chosenVariantId }) {
   const options = getOptions(variants);
-  const [selection, setSelection] = useState(() => initialSelection(options));
+  const [selection, setSelection] = useState(() =>
+    initialSelection(
+      options,
+      variants.find(({ id }) => id === chosenVariantId),
+    ),
+  );
+  const [result, formAction, pending] = useActionState(addToCart, null);
 
   const variant = findVariant(variants, options, selection);
   const missing = options.filter(({ key }) => !(key in selection));
@@ -99,21 +110,42 @@ export function PurchasePanel({ variants }) {
         {status}
       </p>
 
-      {/* The cart needs a signed-in customer: connected in task F06. */}
       {!allSoldOut && (
-        <div className="space-y-2">
-          <Button
-            size="lg"
-            disabled
-            aria-describedby="cart-note"
-            className="w-full"
-          >
-            Add to cart
-          </Button>
-          <p id="cart-note" className="text-muted text-sm">
-            Ordering opens once customer accounts are ready.
-          </p>
-        </div>
+        <form action={formAction} className="space-y-4">
+          <input type="hidden" name="slug" value={slug} />
+          <input type="hidden" name="variantId" value={variant?.id ?? ""} />
+          <div className="flex items-end gap-3">
+            <div className="w-24">
+              <Select label="Quantity" name="quantity">
+                {Array.from({ length: MAX_QUANTITY }, (_, index) => (
+                  <option key={index}>{index + 1}</option>
+                ))}
+              </Select>
+            </div>
+            <Button
+              type="submit"
+              size="lg"
+              loading={pending}
+              disabled={!variant || soldOut}
+              className="flex-1"
+            >
+              Add to cart
+            </Button>
+          </div>
+          {/* The result belongs to the option it was sent for. */}
+          {result && !pending && result.variantId === variant?.id && (
+            <Alert tone={result.message ? "error" : "success"}>
+              {result.message ?? (
+                <>
+                  Added. Items in your cart: {result.cartItemCount}.{" "}
+                  <Link href="/cart" className="font-semibold underline">
+                    View cart
+                  </Link>
+                </>
+              )}
+            </Alert>
+          )}
+        </form>
       )}
     </div>
   );

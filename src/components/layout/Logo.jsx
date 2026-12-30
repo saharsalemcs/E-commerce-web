@@ -1,6 +1,7 @@
 import { siteConfig } from "@/config";
+import { cn } from "@/lib/cn";
 
-export function Logo() {
+export function Logo({ compact = false }) {
   return (
     <span className="font-display flex items-center gap-2 text-2xl font-extrabold tracking-tight">
       <svg viewBox="0 0 32 26" aria-hidden="true" className="h-6">
@@ -15,7 +16,8 @@ export function Logo() {
           strokeWidth="3"
         />
       </svg>
-      {siteConfig.name}
+      {/* `compact` leaves only the picture on small screens. */}
+      <span className={cn(compact && "max-sm:sr-only")}>{siteConfig.name}</span>
     </span>
   );
 }

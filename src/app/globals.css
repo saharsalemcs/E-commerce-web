@@ -28,6 +28,11 @@
 }
 
 @layer base {
+  /* The height of the sticky header, so a new page never opens behind it. */
+  html {
+    scroll-padding-top: 112px;
+  }
+
   body {
     @apply text-ink bg-white font-sans antialiased;
   }
